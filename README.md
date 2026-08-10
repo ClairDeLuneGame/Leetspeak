@@ -2,8 +2,6 @@
 
 SKSE plugin that rewrites the game's interface text in leetspeak.
 
-One DLL for Skyrim SE, AE and VR.
-
 ## Settings
 
 `Leetspeak.ini`, next to the DLL in `SKSE/Plugins`.
