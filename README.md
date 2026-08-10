@@ -33,6 +33,8 @@ Works alongside SkyUI, translation plugins such as ScaleformTranslationPP, and F
 
 Some custom SWFs assign their text in a way the translator never sees. Dragon's Eye Minimap's location title is one of those.
 
+Currently n0t c0mp4tibl3 with Oblivion Interaction Icons.
+
 ## Building
 
 From an **x64 Native Tools Command Prompt for VS 2022**:
