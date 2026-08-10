@@ -1,0 +1,8 @@
+{
+    "name": "leetspeak",
+    "version": "1.0.0",
+    "dependencies": [
+        "commonlibsse-ng",
+        "simpleini"
+    ]
+}
