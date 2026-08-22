@@ -3,7 +3,7 @@
 
 cmake_minimum_required(VERSION 3.21)
 
-project(Leetspeak VERSION 1.0.0 LANGUAGES CXX)
+project(Leetspeak VERSION 1.1.0 LANGUAGES CXX)
 
 set(PLUGIN_AUTHOR "RoseEden" CACHE STRING "Author name baked into the plugin declaration")
 
