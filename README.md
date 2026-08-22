@@ -46,4 +46,4 @@ Requires vcpkg with `VCPKG_ROOT` set. Set `SKYRIM_MODS_FOLDER` to deploy after a
 
 ## License
 
-MIT, see `LICENSE`.
+[GPL-3.0-or-later](LICENSE) WITH [Modding Exception AND GPL-3.0 Linking Exception (with Corresponding Source)](EXCEPTIONS.md).

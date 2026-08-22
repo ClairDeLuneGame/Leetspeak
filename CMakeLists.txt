@@ -22,27 +22,43 @@ if(DEFINED ENV{SKYRIM_MODS_FOLDER} AND IS_DIRECTORY "$ENV{SKYRIM_MODS_FOLDER}")
     set(OUTPUT_FOLDER "$ENV{SKYRIM_MODS_FOLDER}/${MOD_FOLDER_NAME}")
 endif()
 
-find_package(CommonLibSSE CONFIG REQUIRED)
+set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
+
+# CommonLibSSE-NG is shared between projects and kept next to the plugin
+# directories under the same development folder.
+set(
+    COMMONLIBSSE_DIR
+    "${CMAKE_CURRENT_SOURCE_DIR}/../CommonLibSSE-NG"
+    CACHE PATH
+    "Path to CommonLibSSE-NG"
+)
+
+add_subdirectory(
+    "${COMMONLIBSSE_DIR}"
+    "${CMAKE_CURRENT_BINARY_DIR}/commonlibsse-ng"
+)
+
+include("${COMMONLIBSSE_DIR}/cmake/CommonLibSSE.cmake")
 
 # Every .cpp under src is compiled. CONFIGURE_DEPENDS re-runs the glob when a
 # file is added, so a new source does not need a manual edit here.
-file(GLOB_RECURSE PLUGIN_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+file(GLOB_RECURSE PLUGIN_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+)
 
-add_commonlibsse_plugin(${PROJECT_NAME} AUTHOR ${PLUGIN_AUTHOR} SOURCES ${PLUGIN_SOURCES})
+add_commonlibsse_plugin(
+    ${PROJECT_NAME}
+    AUTHOR ${PLUGIN_AUTHOR}
+    SOURCES ${PLUGIN_SOURCES}
+)
 
-# Our own headers.
 target_include_directories(${PROJECT_NAME} PRIVATE src)
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
 
-# Symbols in every configuration, so a crash log names a function instead of an
-# offset. /Z7 keeps the debug info in the object files; /DEBUG writes the .pdb
-# and switches /OPT off, so REF goes back in. ICF stays off, since folded
-# functions resolve to the wrong name.
 target_compile_options(${PROJECT_NAME} PRIVATE /Z7)
 target_link_options(${PROJECT_NAME} PRIVATE /DEBUG /OPT:REF /OPT:NOICF)
 
-# Deploy the plugin after every build.
 if(DEFINED OUTPUT_FOLDER)
     set(DLL_FOLDER "${OUTPUT_FOLDER}/SKSE/Plugins")
 
@@ -52,25 +68,31 @@ if(DEFINED OUTPUT_FOLDER)
         TARGET "${PROJECT_NAME}"
         POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${DLL_FOLDER}"
-        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${PROJECT_NAME}>" "${DLL_FOLDER}/$<TARGET_FILE_NAME:${PROJECT_NAME}>"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "$<TARGET_FILE:${PROJECT_NAME}>"
+            "${DLL_FOLDER}/$<TARGET_FILE_NAME:${PROJECT_NAME}>"
         VERBATIM
     )
 
-    # Crash Logger SSE reads a .pdb sitting next to the plugin.
     add_custom_command(
         TARGET "${PROJECT_NAME}"
         POST_BUILD
-        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_PDB_FILE:${PROJECT_NAME}>" "${DLL_FOLDER}/$<TARGET_PDB_FILE_NAME:${PROJECT_NAME}>"
-        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/package/${PROJECT_NAME}.ini" "${DLL_FOLDER}/${PROJECT_NAME}.ini"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "$<TARGET_PDB_FILE:${PROJECT_NAME}>"
+            "${DLL_FOLDER}/$<TARGET_PDB_FILE_NAME:${PROJECT_NAME}>"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/package/${PROJECT_NAME}.ini"
+            "${DLL_FOLDER}/${PROJECT_NAME}.ini"
         VERBATIM
     )
 
-    # Settings file, only when the project actually ships one.
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_NAME}.ini")
         add_custom_command(
             TARGET "${PROJECT_NAME}"
             POST_BUILD
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_NAME}.ini" "${DLL_FOLDER}/${PROJECT_NAME}.ini"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_NAME}.ini"
+                "${DLL_FOLDER}/${PROJECT_NAME}.ini"
             VERBATIM
         )
     endif()
