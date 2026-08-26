@@ -35,6 +35,8 @@ Currently n0t c0mp4tibl3 with Oblivion Interaction Icons.
 
 ## Building
 
+Needs Visual Studio 2022 and vcpkg with `VCPKG_ROOT` set. CommonLibSSE-NG is a git submodule under `extern/`; clone with `--recursive`, or run `git submodule update --init` after a plain clone.
+
 From an **x64 Native Tools Command Prompt for VS 2022**:
 
 ```
@@ -42,7 +44,7 @@ cmake --preset release
 cmake --build build/release
 ```
 
-Requires vcpkg with `VCPKG_ROOT` set. Set `SKYRIM_MODS_FOLDER` to deploy after a build.
+Set `SKYRIM_MODS_FOLDER` to deploy after a build.
 
 ## License
 
